@@ -5,7 +5,23 @@
 #include <spa/param/props.h>
 #include <spa/pod/builder.h>
 
+#include "camera.h"
 #include "controls.h"
+
+static void check_frame_sizes(void)
+{
+	struct iris_camera camera = { 0 };
+	for (unsigned bit = 31; bit <= 32; bit++) {
+		const int64_t height = INT64_C(1) << (bit - 16);
+		for (int64_t n = height - 1; n <= height + 1; n++) {
+			spa_assert_se(iris_camera_set_format(&camera, 32768, n, "Mono16", NULL) == 0);
+			spa_assert_se(camera.stride == 65536 && camera.size == (uint64_t)n * 65536);
+		}
+	}
+	spa_assert_se(iris_camera_set_format(&camera, INT32_MAX, 2, "Mono16", NULL) == 0);
+	spa_assert_se(camera.stride == UINT32_MAX - 1 && camera.size == 2 * camera.stride);
+	spa_assert_se(iris_camera_set_format(&camera, UINT32_MAX, 1, "Mono8", NULL) == -ERANGE);
+}
 
 static void check_status_mapping(void)
 {
@@ -112,6 +128,7 @@ static void exercise_controls(iris_node_map_t *map)
 
 int main(int argc, char **argv)
 {
+	check_frame_sizes();
 	check_status_mapping();
 	if (argc == 1)
 		return 0;

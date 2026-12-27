@@ -364,7 +364,7 @@ static bool copy_image(const struct iris_camera *camera, struct spa_data *dst,
 			(camera->format.format == SPA_VIDEO_FORMAT_GRAY16_LE &&
 			 (frame->valid & IRIS_FRAME_HAS_PIXEL_ENDIANNESS) &&
 			 frame->pixel_endianness == big_endian) ||
-			frame->stride_bytes < camera->stride ||
+			frame->image_size > PTRDIFF_MAX || frame->stride_bytes < camera->stride ||
 			frame->image_size / frame->stride_bytes < height ||
 			dst->maxsize < camera->size)
 		return false;
