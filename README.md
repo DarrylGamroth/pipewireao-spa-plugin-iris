@@ -9,16 +9,16 @@ multiple devices or producers in one daemon.
 
 ## Install
 
-Iris SPA v0.1.0 is qualified with [PipeWireAO 4.0.5](https://github.com/DarrylGamroth/PipeWireAO/releases/tag/v4.0.5)
+This checkout requires PipeWireAO SDK 5.x
 and [Iris GenTL 0.2.4](https://github.com/DarrylGamroth/iris-gentl/releases/tag/v0.2.4).
-Use PipeWireAO 4.0.5 for its dequeued video buffer lifetime fix. The Iris GenTL
+The Iris GenTL
 packages include the GenApi runtime. Install the GenTL producer and any runtime
 libraries it needs separately.
 
 ### Install the release on Debian 13 amd64
 
-Download the Iris GenTL Debian 13 package, the PipeWireAO 4.0.5
-[Linux x86-64 tarball](https://github.com/DarrylGamroth/PipeWireAO_jll.jl/releases/tag/PipeWireAO-v4.0.5%2B0),
+Download the Iris GenTL Debian 13 package, the PipeWireAO 5.0.0
+[Linux x86-64 tarball](https://github.com/DarrylGamroth/PipeWireAO_jll.jl/releases/tag/PipeWireAO-v5.0.0%2B0),
 and `iris-spa-0.1.0-debian13-amd64.tar.gz` and `SHA256SUMS` from the
 [Iris SPA release](https://github.com/DarrylGamroth/pipewireao-spa-plugin-iris/releases/tag/v0.1.0).
 From the download directory, install Iris GenTL and extract the two tarballs
@@ -27,9 +27,9 @@ into the same directory.
 ```sh
 sha256sum --check SHA256SUMS
 sudo apt install ./iris-gentl_0.2.4_debian13_amd64.deb
-pipewireao="$HOME/opt/pipewireao-4.0.5"
+pipewireao="$HOME/opt/pipewireao-5.0.0"
 mkdir -p "$pipewireao"
-tar -xzf PipeWireAO.v4.0.5.x86_64-linux-gnu.tar.gz -C "$pipewireao"
+tar -xzf PipeWireAO.v5.0.0.x86_64-linux-gnu.tar.gz -C "$pipewireao"
 tar -xzf iris-spa-0.1.0-debian13-amd64.tar.gz -C "$pipewireao"
 ```
 
@@ -39,14 +39,14 @@ paths in the daemon environment and use the same environment for its CLI tools.
 ```sh
 export PATH="$pipewireao/bin:$PATH"
 export LD_LIBRARY_PATH="$pipewireao/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export PIPEWIREAO_MODULE_DIR="$pipewireao/lib/pipewire-ao-0.3"
-export PIPEWIREAO_SPA_PLUGIN_DIR="$pipewireao/lib/spa-ao-0.2"
+export PIPEWIREAO_MODULE_DIR="$pipewireao/lib/pipewire-ao-5.0"
+export PIPEWIREAO_SPA_PLUGIN_DIR="$pipewireao/lib/spa-ao-5.0"
 export PIPEWIREAO_CONFIG_DIR="$pipewireao/share/pipewire-ao"
 ```
 
 Put the edited source configuration in `pipewire.conf.d` under the active
 configuration directory and restart the daemon. The installed
-`lib/spa-ao-0.2/iris/libspa-iris.so` provides the `api.iris.source` factory.
+`lib/spa-ao-5.0/iris/libspa-iris.so` provides the `api.iris.source` factory.
 
 ### Build and install from source
 
@@ -67,7 +67,7 @@ For a relocatable Iris GenTL installation, set `-Diris-prefix` to the extracted
 directory and omit `-Diris-libdir` if the library is in its `lib` directory.
 Make that library directory visible to the daemon's dynamic loader. Meson
 installs `iris/libspa-iris.so` under the directory reported by
-`pkg-config --variable=plugindir libspa-ao-0.2`. To try the plugin from the
+`pkg-config --variable=plugindir libspa-ao-5.0`. To try the plugin from the
 build tree, prepend `$PWD/build/spa/plugins` to `PIPEWIREAO_SPA_PLUGIN_DIR`.
 
 ## Configure a source
@@ -177,7 +177,7 @@ IRIS_MOCK_STACKED_INFO=1 meson test -C build --print-errorlogs
 ```
 
 GitHub CI runs the factory, acquisition restart, and daemon graph checks on
-Debian 13 with Iris GenTL 0.2.4 and PipeWireAO 4.0.5. The held-buffer check
+Debian 13 with Iris GenTL 0.2.4 and PipeWireAO 5.0.0. The held-buffer check
 keeps a dequeued buffer through 16 subsequent frames and verifies that its
 pixels and metadata stay unchanged. The two commands exercise scalar and
 stacked GenTL buffer queries.
@@ -207,7 +207,7 @@ serial channel open still needs hardware qualification.
 
 ## CI and coverage
 
-GitHub Actions builds and tests against PipeWireAO 4.0.5 on Debian 13.
+GitHub Actions builds and tests against PipeWireAO 5.0.0 on Debian 13.
 The Iris factory, scalar and stacked mock capture, held-buffer lifetime, and
 paired CLProtocol controls in a PipeWireAO graph.
 

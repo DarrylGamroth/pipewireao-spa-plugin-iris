@@ -202,8 +202,8 @@ static int port_enum_params(void *object, int seq, enum spa_direction direction,
 		param = spa_pod_builder_add_object(&builder, SPA_TYPE_OBJECT_ParamBuffers, id,
 				SPA_PARAM_BUFFERS_buffers, SPA_POD_CHOICE_RANGE_Int(8, 2, MAX_BUFFERS),
 				SPA_PARAM_BUFFERS_blocks, SPA_POD_Int(1),
-				SPA_PARAM_BUFFERS_size, SPA_POD_Int(self->camera.size),
-				SPA_PARAM_BUFFERS_stride, SPA_POD_Int(self->camera.stride),
+				SPA_PARAM_BUFFERS_size, SPA_POD_Long((int64_t)self->camera.size),
+				SPA_PARAM_BUFFERS_stride, SPA_POD_Long((int64_t)self->camera.stride),
 				SPA_PARAM_BUFFERS_dataType, SPA_POD_CHOICE_FLAGS_Int(
 					(1u << SPA_DATA_MemPtr) | (1u << SPA_DATA_MemFd)));
 		break;
@@ -429,7 +429,7 @@ static int process_frame(struct source *self)
 
 	*output->datas[0].chunk = (struct spa_chunk) {
 		.size = self->camera.size,
-		.stride = (int32_t)self->camera.stride,
+		.stride = (int64_t)self->camera.stride,
 	};
 	struct spa_meta_header *header = spa_buffer_find_meta_data(output,
 			SPA_META_Header, sizeof(*header));
