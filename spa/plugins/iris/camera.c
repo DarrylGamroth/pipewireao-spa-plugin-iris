@@ -227,19 +227,16 @@ static int open_control_device(struct iris_camera *camera, const struct spa_dict
 	return 0;
 }
 
-static int set_format(struct iris_camera *camera, const struct image_layout *layout,
-		struct spa_log *log)
+int iris_camera_set_format(struct iris_camera *camera, int64_t width, int64_t height,
+		const char *symbol, struct spa_log *log)
 {
-	const int64_t width = layout->width, height = layout->height;
-	const char *symbol = layout->pixel_format;
-
 	if (width <= 0 || height <= 0 || width > INT32_MAX || height > INT32_MAX)
 		return -ERANGE;
 	for (size_t i = 0; i < SPA_N_ELEMENTS(pixel_formats); i++) {
 		if (!spa_streq(symbol, pixel_formats[i].symbol))
 			continue;
 		uint64_t stride = width * pixel_formats[i].bytes_per_pixel;
-		if (stride > INT32_MAX || (uint64_t)height > INT32_MAX / stride)
+		if ((uint64_t)height > PTRDIFF_MAX / stride)
 			return -ERANGE;
 		camera->pixel_format = pixel_formats[i].pfnc;
 		camera->format.format = pixel_formats[i].spa;
@@ -291,7 +288,8 @@ int iris_camera_open(struct iris_camera *camera, const struct spa_dict *props,
 	status = read_layout(map, &layout);
 	if (status != IRIS_OK)
 		return iris_report_error(log, status);
-	if ((res = set_format(camera, &layout, log)) < 0 ||
+	if ((res = iris_camera_set_format(camera, layout.width, layout.height,
+			layout.pixel_format, log)) < 0 ||
 			(res = open_control_device(camera, props, &layout, log)) < 0)
 		return res;
 	status = iris_stream_open(camera->device, stream_index, &camera->stream);

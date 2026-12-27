@@ -7,7 +7,7 @@ project('pipewireao-spa-plugin-iris', 'c',
 
 add_project_arguments('-D_GNU_SOURCE', language: 'c')
 cc = meson.get_compiler('c')
-spa = dependency('libspa-ao-0.2', include_type: 'system')
+spa = dependency('libspa-ao-5.0', version: ['>= 5.0', '< 6.0'], include_type: 'system')
 iris_libdir = get_option('iris-libdir')
 if iris_libdir == ''
   iris_libdir = get_option('iris-prefix') / 'lib'

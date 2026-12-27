@@ -53,7 +53,7 @@ if host_bindir != ''
   if mock_cti == ''
     error('Set test-mock-cti to enable the PipeWireAO daemon test')
   endif
-  pipewire = dependency('libpipewire-ao-0.3', include_type: 'system')
+  pipewire = dependency('libpipewire-ao-5.0', include_type: 'system')
   host_client = executable('test-iris-host-client', 'test-host-client.c',
     dependencies: [spa, pipewire],
   )

@@ -18,10 +18,12 @@ struct iris_camera {
 	iris_start_options_t options;
 	struct spa_video_info_raw format;
 	uint64_t pixel_format;
-	uint32_t stride;
-	uint32_t size;
+	uint64_t stride;
+	uint64_t size;
 };
 
+int iris_camera_set_format(struct iris_camera *camera, int64_t width, int64_t height,
+		const char *symbol, struct spa_log *log);
 int iris_camera_open(struct iris_camera *camera, const struct spa_dict *props,
 		struct spa_log *log);
 int iris_camera_close(struct iris_camera *camera, struct spa_log *log);
